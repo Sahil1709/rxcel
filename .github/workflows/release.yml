@@ -1,0 +1,47 @@
+name: Release
+
+# Push a tag like v0.2.0 to build rxcel for Windows, macOS and Linux and
+# attach the packages to a GitHub Release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: windows-x64
+          - os: macos-latest
+            name: macos-arm64
+          - os: ubuntu-latest
+            name: linux-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Linux GUI dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libgtk-3-dev
+      - run: cargo test --workspace --release
+      - run: cargo build --release -p rxcel
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory dist | Out-Null
+          Copy-Item target/release/rxcel.exe, README.md dist/
+          Compress-Archive -Path dist/* -DestinationPath rxcel-${{ github.ref_name }}-${{ matrix.name }}.zip
+      - name: Package (macOS / Linux)
+        if: runner.os != 'Windows'
+        run: |
+          mkdir dist && cp target/release/rxcel README.md dist/
+          tar -czf rxcel-${{ github.ref_name }}-${{ matrix.name }}.tar.gz -C dist .
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: rxcel-${{ github.ref_name }}-*
