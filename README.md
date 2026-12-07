@@ -6,6 +6,47 @@ bar) — that **never changes your data behind your back**.
 
 Runs natively on Windows, macOS and Linux (egui/eframe).
 
+## Download
+
+**[⬇ Get the latest release](https://github.com/Sahil1709/rxcel/releases/latest)**,
+then pick the file for your system from the *Assets* list:
+
+| System | File | |
+|---|---|---|
+| **Windows** (recommended) | `rxcel-vX.Y.Z-setup-windows-x64.exe` | Installer: Start menu entry, optional desktop icon, "Open with rxcel" for `.csv`/`.xlsx`/…, uninstall from Settings ▸ Apps. |
+| Windows (portable) | `rxcel-vX.Y.Z-windows-x64.zip` | No install: unzip anywhere and run `rxcel.exe`. |
+| macOS (Apple Silicon) | `rxcel-vX.Y.Z-macos-arm64.tar.gz` | Single binary. |
+| Linux (x86‑64) | `rxcel-vX.Y.Z-linux-x64.tar.gz` | Single binary. |
+
+### Installing
+
+**Windows.** Run the setup `.exe`. It installs for your user only, so no admin
+rights are needed. The app isn't code-signed yet, so SmartScreen may say
+*"Windows protected your PC"*: click **More info ▸ Run anyway**. To update,
+run the newer installer over the old one.
+
+**macOS.** Unpack, clear the download quarantine (the binary isn't signed yet)
+and run it:
+
+```sh
+tar -xzf rxcel-*-macos-arm64.tar.gz
+xattr -d com.apple.quarantine rxcel
+./rxcel                     # or: ./rxcel data.csv
+```
+
+Optionally move it onto your PATH: `sudo mv rxcel /usr/local/bin/`.
+Intel Macs aren't covered by the release builds; [build from source](#build-from-source).
+
+**Linux.** Unpack and run:
+
+```sh
+tar -xzf rxcel-*-linux-x64.tar.gz
+./rxcel                     # or: ./rxcel data.csv
+```
+
+Optionally `sudo mv rxcel /usr/local/bin/`. A normal desktop already has the
+libraries it needs (GTK 3, xkbcommon, X11 or Wayland).
+
 ## Why — the bugs it fixes
 
 | Problem in Excel | Why it happens | What rxcel does |
@@ -19,7 +60,9 @@ Runs natively on Windows, macOS and Linux (egui/eframe).
 file (encoding, BOM, delimiter, quoting, line endings, ragged rows, trailing
 newline). Edit one cell → the diff shows exactly that cell.
 
-## Build & run
+## Build from source
+
+Needs [Rust](https://rustup.rs) (stable).
 
 ```sh
 cargo run --release -p rxcel                 # empty workbook
@@ -31,6 +74,10 @@ Linux needs the usual windowing dev packages, e.g. on Debian/Ubuntu:
 `sudo apt install libxkbcommon-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libgtk-3-dev`.
 
 Release binary: `target/release/rxcel(.exe)`.
+
+Windows installer: after the release build, run
+`iscc installer/rxcel.iss` ([Inno Setup 6](https://jrsoftware.org/isinfo.php)).
+It writes `dist/rxcel-setup-<version>-windows-x64.exe`.
 
 ## Features
 
