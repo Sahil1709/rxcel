@@ -34,9 +34,13 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          New-Item -ItemType Directory dist | Out-Null
-          Copy-Item target/release/rxcel.exe, README.md dist/
-          Compress-Archive -Path dist/* -DestinationPath rxcel-${{ github.ref_name }}-${{ matrix.name }}.zip
+          New-Item -ItemType Directory portable | Out-Null
+          Copy-Item target/release/rxcel.exe, README.md portable/
+          Compress-Archive -Path portable/* -DestinationPath rxcel-${{ github.ref_name }}-${{ matrix.name }}.zip
+          choco install innosetup --no-progress -y
+          $version = "${{ github.ref_name }}".TrimStart("v")
+          & "C:/Program Files (x86)/Inno Setup 6/ISCC.exe" "/DAppVersion=$version" installer/rxcel.iss
+          Copy-Item "dist/rxcel-setup-$version-windows-x64.exe" "rxcel-${{ github.ref_name }}-setup-windows-x64.exe"
       - name: Package (macOS / Linux)
         if: runner.os != 'Windows'
         run: |

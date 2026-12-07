@@ -156,7 +156,7 @@ fn detect_delimiter(text: &str, hint: Option<u8>) -> u8 {
     if let Some(h) = hint {
         return h;
     }
-    let candidates = [b',', b';', b'\t', b'|'];
+    let candidates = *b",;\t|";
     let sample_lines: Vec<&str> = text.lines().take(50).filter(|l| !l.is_empty()).collect();
     if sample_lines.is_empty() {
         return b',';
