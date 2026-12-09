@@ -6,6 +6,12 @@ bar) — that **never changes your data behind your back**.
 
 Runs natively on Windows, macOS and Linux (egui/eframe).
 
+![rxcel filtering and sorting a table, then scrolling through a 3-million-row CSV](docs/images/demo.gif)
+
+| Formatting, tables and filters | Your data, exactly as written | No row limit |
+|---|---|---|
+| ![A formatted table with filter buttons, currency and dates](docs/images/formatted-table.png) | ![A CSV shown exactly as written: 007, SEPT1, MARCH1, 00123, true, 3/4/5](docs/images/messy-csv.png) | ![A 3,000,001-row CSV open in rxcel](docs/images/three-million-rows.png) |
+
 ## Download
 
 **[⬇ Get the latest release](https://github.com/Sahil1709/rxcel/releases/latest)**,
