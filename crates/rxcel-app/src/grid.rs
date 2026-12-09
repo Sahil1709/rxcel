@@ -86,15 +86,23 @@ pub fn row_height(app: &App, r: u32) -> f32 {
     app.wb.sheet(app.active).fmt.row_heights.get(&r).copied().unwrap_or(ROW_H)
 }
 
-fn build_layout(app: &App, full: Rect) -> Layout {
+fn build_layout(app: &App, full: Rect, painter: &egui::Painter) -> Layout {
     let v = app.view();
     let fmt = &app.wb.sheet(app.active).fmt;
     let z = app.zoom;
     let frozen = fmt.frozen;
     let header_h = if app.show_headings { COL_HEADER_H * z.max(0.7) } else { 0.0 };
     let max_row_shown = v.top as u64 + (full.height() / (ROW_H * z)) as u64 + 2;
-    let digits = max_row_shown.to_string().len() as f32;
-    let header_w = if app.show_headings { (digits * 8.0 * z.max(0.7) + 14.0).max(36.0 * z.max(0.7)) } else { 0.0 };
+    // Size the row-number column from the real width of the widest label it can show (all 8s are as
+    // wide as any digit string), so 7- and 10-digit row numbers are never clipped.
+    let header_w = if app.show_headings {
+        let hz = z.max(0.7);
+        let widest = "8".repeat(max_row_shown.to_string().len());
+        let text_w = painter.layout_no_wrap(widest, FontId::proportional(12.5 * hz), HEADER_TEXT).size().x;
+        (text_w + 14.0 * hz).max(36.0 * hz).ceil()
+    } else {
+        0.0
+    };
     let cells = Rect::from_min_max(
         Pos2::new(full.left() + header_w, full.top() + header_h),
         Pos2::new(full.right() - SCROLLBAR, full.bottom() - SCROLLBAR),
@@ -151,7 +159,7 @@ fn build_layout(app: &App, full: Rect) -> Layout {
 pub fn grid(app: &mut App, ui: &mut egui::Ui) {
     let full = ui.available_rect_before_wrap();
     let resp = ui.allocate_rect(full, Sense::click_and_drag());
-    let lay = build_layout(app, full);
+    let lay = build_layout(app, full, ui.painter());
     app.visible_rows = (lay.rows.len() as u32).saturating_sub(1).max(1);
     app.visible_cols = (lay.cols.len() as u32).saturating_sub(1).max(1);
 
